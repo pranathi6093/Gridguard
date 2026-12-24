@@ -1,123 +1,67 @@
-GridGuard
+# GridGuard
 
-Autonomous AI Workforce for Rural Transformer Reliability
+A dashboard prototype that helps electricity distribution companies (DISCOMs) spot rural transformers at risk of failing and decide which one to fix first.
 
-TransformerGuard is an AI-based maintenance workforce designed to help DISCOMs detect hidden transformer failure risks before breakdowns occur.
+Built as a team project for a hackathon. It is a front-end prototype: **all the data is simulated, and there is no trained AI model in this repository yet.**
 
-Instead of only checking whether a transformer is currently working, TransformerGuard analyzes load and current patterns over time to identify abnormal behaviour and estimate failure risk.
+![Predictions page with load history and a predicted failure window](docs/images/predictions.png)
 
-Problem
+## The problem
 
-Rural transformers can develop hidden overload stress before suddenly failing.
+A rural transformer can keep supplying power while repeated overloads wear it down. When it finally fails, farmers lose power and irrigation, and the repair is an emergency. A list of risky transformers isn't enough either, because a maintenance team still has to choose where to go first.
 
-A transformer may still be supplying power and appear healthy, while repeated overload patterns gradually increase its risk of failure.
+## Features
 
-When the transformer finally fails, it can cause:
+- **Command Center**: headline numbers, a feeder map, the top priority transformer and active alerts
+- **Risk Map**: transformers on a map, coloured by risk, with search and filters
+- **Predictions**: load history, risk trend and expected failure window for each transformer
+- **Network**: a graph of connected transformers, with a simulation of how stress could spread from the riskiest one
+- **Priorities**: a ranked maintenance list that can be sorted, searched and filtered
+- **Reports**: charts of transformer health, risk and interventions
 
-- Unexpected power outages
-- Expensive emergency repairs
-- Irrigation disruption
-- Loss of productive time for farmers
+Clicking a transformer on the map or in the priority list opens a panel with its details.
 
-💡 Our Solution
+![Cascade simulation spreading from one transformer to its neighbours](docs/images/network.png)
 
-TransformerGuard continuously analyzes existing transformer data and acts as an AI maintenance workforce.
+| Maintenance priorities | Reports |
+| --- | --- |
+| ![Ranked list of transformers with recommended actions](docs/images/priorities.png) | ![Charts of transformer health and risk](docs/images/reports.png) |
 
-It:
+## How the ranking works
 
-1. Monitors transformer load/current data
-2. Learns normal transformer behaviour
-3. Detects abnormal overload patterns
-4. Predicts transformer failure risk
-5. Identifies possible stress spreading to nearby transformers
-6. Prioritizes which transformer should receive maintenance first
-7. Helps maintenance teams intervene before failure
+The priority score starts from failure risk and goes up with:
 
- Key USP
+- the number of farmers served
+- peak irrigation season
+- no backup supply
+- recent overload events
 
-Beyond Individual Transformers
-A transformer does not operate in isolation.
+So a transformer at 63% risk with no backup in peak season can rank above one at 76% that has a backup. The formula is `computePriority` in `script.js`.
 
-When one transformer becomes stressed, neighbouring transformers on the same feeder may experience increased load.
+## What is simulated
 
-TransformerGuard aims to identify these potential failure chains.
+- The 30 transformers, their risk scores and their failure windows are sample values written in `script.js`.
+- Load and risk histories are generated in the browser, partly at random, so the charts change on each visit.
+- The headline numbers and the impact figures on the Reports page are fixed.
+- The cascade simulation adds a set amount of risk to connected transformers. It is not an electrical model.
+- The export and download buttons only show a message.
 
-Beyond Risk Scores
-A list of high-risk transformers is not enough.
+## Tech stack
 
-TransformerGuard prioritizes maintenance using:
+HTML, CSS and JavaScript with no build step. Leaflet and OpenStreetMap for maps, Chart.js for charts and Lucide for icons, loaded from CDNs.
 
-- Failure risk
-- Farmers served
-- Seasonal importance
-- Backup availability
+## Running it locally
 
-This helps DISCOM teams answer:
-
-> **"Which transformer should we fix first?"**
-
-## 🧠 AI Approach
-
-The system uses temporal load/current patterns to identify abnormal transformer behaviour.
-
-The planned architecture includes:
-
-- Anomaly detection
-- Transformer-level risk scoring
-- Feeder-level risk propagation
-- Human-impact-based prioritization
-
-Workflow
-
-```text
-DISCOM Data
-     ↓
-AI Monitoring
-     ↓
-Normal Behaviour Learning
-     ↓
-Anomaly Detection
-     ↓
-Failure Risk Prediction
-     ↓
-Nearby Transformer Risk
-     ↓
-Maintenance Prioritization
-     ↓
-Preventive Action
-
+```bash
+git clone https://github.com/pranathi6093/gridguard.git
+cd gridguard
 ```
 
-## 🧠 AI Model & Approach
+Open `index.html` in a browser. You need an internet connection for the map, charts, icons and fonts.
 
-GridGuard uses a **time-series anomaly detection pipeline** to identify hidden transformer stress before failure.
+## Next steps
 
-### Primary AI Model
-**LSTM Autoencoder**
-
-The LSTM Autoencoder learns the normal load/current behaviour of each transformer over time.
-
-When the transformer begins showing unusual patterns such as:
-- Repeated overloads
-- Increasing load stress
-- Abnormal deviations from its normal pattern
-- Sustained changes over multiple time windows
-
-the reconstruction error increases, indicating a potential failure risk.
-
-### AI Pipeline
-
-```text
-Historical Load / Current Data
-            ↓
-     Rolling Time Windows
-            ↓
-       LSTM Autoencoder
-            ↓
-     Anomaly / Reconstruction Score
-            ↓
-      Transformer Risk Score
-            ↓
-   Feeder-Level Risk Analysis
-            ↓
- Human-Impact Prioritization
+- Train an anomaly detection model, such as an LSTM autoencoder, on real load and current data
+- Replace the sample risk scores with the model's output
+- Add a backend that reads transformer data from a DISCOM
+- Make the report export work
