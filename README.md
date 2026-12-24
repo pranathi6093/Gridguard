@@ -4,6 +4,8 @@ A dashboard prototype that helps electricity distribution companies (DISCOMs) sp
 
 Built as a team project for a hackathon. It is a front-end prototype: **all the data is simulated, and there is no trained AI model in this repository yet.**
 
+**Live demo:** https://pranathi6093.github.io/Gridguard/
+
 ![Predictions page with load history and a predicted failure window](docs/images/predictions.png)
 
 ## The problem
@@ -53,8 +55,8 @@ HTML, CSS and JavaScript with no build step. Leaflet and OpenStreetMap for maps,
 ## Running it locally
 
 ```bash
-git clone https://github.com/pranathi6093/gridguard.git
-cd gridguard
+git clone https://github.com/pranathi6093/Gridguard.git
+cd Gridguard
 ```
 
 Open `index.html` in a browser. You need an internet connection for the map, charts, icons and fonts.
